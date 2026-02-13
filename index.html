@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS | IDENTITY ENGINE</title>
+    <style>
+        /* --- DESIGN SYSTEM: NEO-GREEN MINIMALIST --- */
+        :root {
+            --wolf-green: #00E676;
+            --wolf-green-glow: rgba(0, 230, 118, 0.3);
+            --bg-dark: #050505;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-strong: rgba(10, 10, 10, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-sub: #888888;
+            --error: #ff4757;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 230, 118, 0.04) 0%, transparent 70%);
+        }
+
+        /* --- CAPSULE NAVIGATION --- */
+        .capsule-nav {
+            padding: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .capsule {
+            padding: 10px 25px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .capsule.active {
+            background: rgba(0, 230, 118, 0.1);
+            border-color: var(--wolf-green);
+            color: var(--wolf-green);
+            box-shadow: 0 0 20px var(--wolf-green-glow);
+            transform: scale(1.05);
+        }
+
+        /* --- VIEWPORT PRINCIPAL --- */
+        .viewport {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 40px;
+            position: relative;
+        }
+
+        .glass-panel {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 60px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .stage-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stage-tag { font-size: 10px; font-weight: 900; color: var(--wolf-green); text-transform: uppercase; letter-spacing: 4px; }
+        .progress-text { font-family: monospace; color: #444; font-size: 0.9rem; }
+
+        .question-h { font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin-bottom: 10px; letter-spacing: -2px; }
+        .trans-sub { color: var(--text-sub); font-style: italic; font-size: 1.2rem; margin-bottom: 40px; }
+
+        /* --- OPTIONS GRID --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .btn-opt {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            padding: 22px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-opt:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); transform: translateY(-3px); }
+        .btn-opt.correct { border-color: var(--wolf-green); background: rgba(0, 230, 118, 0.1); color: var(--wolf-green); }
+        .btn-opt.wrong { border-color: var(--error); background: rgba(255, 71, 87, 0.05); color: var(--error); }
+
+        /* --- SPEAKING HUB (AIR MODE) --- */
+        .speaking-hub {
+            position: fixed;
+            bottom: 80px; /* Elevado conforme solicitado */
+            left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            width: 90%;
+            max-width: 1000px;
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-left: 8px solid var(--wolf-green);
+            padding: 25px 40px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            z-index: 200;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .speaking-hub.unlocked { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .hub-label { font-size: 10px; font-weight: 900; color: var(--wolf-green); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+        .hub-phrase { font-size: 2.2rem; font-weight: 800; color: white; letter-spacing: -0.5px; }
+
+        .btn-next {
+            background: var(--wolf-green);
+            color: black;
+            font-weight: 950;
+            padding: 18px 40px;
+            border-radius: 100px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px var(--wolf-green-glow);
+            transition: 0.3s;
+        }
+        .btn-next:hover { transform: scale(1.05); background: white; }
+
+        /* --- OVERLAYS --- */
+        .overlay { position: fixed; inset: 0; background: var(--bg-dark); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .btn-main { background: var(--wolf-green); color: black; font-weight: 950; padding: 25px 60px; border-radius: 100px; font-size: 1.6rem; border: none; cursor: pointer; transition: 0.3s; box-shadow: 0 0 30px var(--wolf-green-glow); }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeInEffect 0.5s ease-out; }
+        @keyframes fadeInEffect { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- BOOT SCREEN -->
+    <div id="screen-boot" class="overlay">
+        <h1 style="font-size: 5rem; font-weight: 950; margin-bottom: 10px;">WOLF <span style="color: var(--wolf-green);">LABS</span></h1>
+        <p style="color: #333; letter-spacing: 12px; font-weight: 900; margin-bottom: 50px;">IDENTITY ENGINE v7.0</p>
+        <button class="btn-main" onclick="Engine.init()">START MISSION</button>
+    </div>
+
+    <!-- CAPSULE NAV -->
+    <nav class="capsule-nav">
+        <div class="capsule active" id="cap-affirmative" onclick="Engine.switchTab('affirmative')">Affirmative</div>
+        <div class="capsule" id="cap-negative" onclick="Engine.switchTab('negative')">Negative</div>
+        <div class="capsule" id="cap-question" onclick="Engine.switchTab('question')">Question</div>
+        <div class="capsule" id="cap-talk" onclick="Engine.switchTab('talk')">Talk Lab</div>
+    </nav>
+
+    <!-- VIEWPORT -->
+    <main class="viewport">
+        <div class="glass-panel fade-in" id="main-content">
+            <!-- Dinâmico -->
+        </div>
+    </main>
+
+    <!-- ELEVATED SPEAKING HUB -->
+    <div class="speaking-hub" id="hub">
+        <div class="hub-content">
+            <p class="hub-label">Speaking Starter Engine</p>
+            <h2 class="hub-phrase" id="hub-phrase">"Select answer..."</h2>
+        </div>
+        <button class="btn-next" onclick="Engine.next()">Next Step</button>
+    </div>
+
+    <script>
+        const Engine = {
+            activeTab: 'affirmative',
+            curr: { affirmative: 0, negative: 0, question: 0, talk: 0 },
+            locked: true,
+
+            // --- BANCO DE DADOS: 35 PROTOCOLOS ---
+            db: {
+                affirmative: [
+                    { q: "Complete: I _____ Alex.", opts: ["am", "is"], ans: "am", starter: "I am Alex.", trans: "Eu sou o Alex." },
+                    { q: "Complete: She _____ Sarah.", opts: ["is", "am"], ans: "is", starter: "She is Sarah.", trans: "Ela é a Sarah." },
+                    { q: "Identity: Tim _____ my boss.", opts: ["is", "are"], ans: "is", starter: "He is my boss.", trans: "Ele é meu chefe." },
+                    { q: "Age logic: I _____ 30 years old.", opts: ["am", "have"], ans: "am", starter: "I am thirty.", trans: "Eu tenho 30 anos." },
+                    { q: "Group: They _____ happy.", opts: ["are", "is"], ans: "are", starter: "They are happy.", trans: "Eles estão felizes." },
+                    { q: "Object: It _____ a laptop.", opts: ["is", "are"], ans: "is", starter: "It is a laptop.", trans: "É um notebook." },
+                    { q: "Plural: We _____ students.", opts: ["are", "am"], ans: "are", starter: "We are students.", trans: "Nós somos alunos." },
+                    { q: "Gender: _____ name is Sian.", opts: ["Her", "His"], ans: "Her", starter: "Her name is Sian.", trans: "O nome DELA é Sian." },
+                    { q: "Gender: _____ name is Buli.", opts: ["His", "Her"], ans: "His", starter: "His name is Buli.", trans: "O nome DELE é Buli." },
+                    { q: "Location: He _____ in London.", opts: ["is", "lives"], ans: "is", starter: "He is in London.", trans: "Ele está em Londres." }
+                ],
+                negative: [
+                    { q: "Negative: I _____ a pilot.", opts: ["am not", "not am"], ans: "am not", starter: "I am not a pilot.", trans: "Eu não sou piloto." },
+                    { q: "Negative: She _____ tired.", opts: ["isn't", "aren't"], ans: "isn't", starter: "She isn't tired.", trans: "Ela não está cansada." },
+                    { q: "Negative: We _____ ready.", opts: ["aren't", "isn't"], ans: "aren't", starter: "We aren't ready.", trans: "Nós não estamos prontos." },
+                    { q: "Age neg: He _____ 40.", opts: ["isn't", "hasn't"], ans: "isn't", starter: "He isn't forty.", trans: "Ele não tem 40 anos." },
+                    { q: "Logic: It _____ my car.", opts: ["isn't", "am not"], ans: "isn't", starter: "It isn't my car.", trans: "Não é meu carro." },
+                    { q: "Group: They _____ here.", opts: ["aren't", "am not"], ans: "aren't", starter: "They aren't here.", trans: "Eles não estão aqui." },
+                    { q: "Negative: I _____ hungry.", opts: ["am not", "isn't"], ans: "am not", starter: "I am not hungry.", trans: "Eu não estou com fome." },
+                    { q: "Identity: You _____ a robot.", opts: ["aren't", "isn't"], ans: "aren't", starter: "You aren't a robot.", trans: "Você não é um robô." }
+                ],
+                question: [
+                    { q: "_____ you okay?", opts: ["Are", "Is"], ans: "Are", starter: "Are you okay?", trans: "Você está bem?" },
+                    { q: "_____ she Sian?", opts: ["Is", "Am"], ans: "Is", starter: "Is she Sian?", trans: "Ela é a Sian?" },
+                    { q: "_____ I late?", opts: ["Am", "Are"], ans: "Am", starter: "Am I late?", trans: "Eu estou atrasado?" },
+                    { q: "Where _____ you from?", opts: ["are", "is"], ans: "are", starter: "Where are you from?", trans: "De onde você é?" },
+                    { q: "What _____ your name?", opts: ["is", "are"], ans: "is", starter: "What is your name?", trans: "Qual o seu nome?" },
+                    { q: "_____ they friends?", opts: ["Are", "Is"], ans: "Are", starter: "Are they friends?", trans: "Eles são amigos?" },
+                    { q: "How old _____ she?", opts: ["is", "has"], ans: "is", starter: "How old is she?", trans: "Qual a idade dela?" },
+                    { q: "_____ it your phone?", opts: ["Is", "Are"], ans: "Is", starter: "Is it your phone?", trans: "É o seu telefone?" }
+                ],
+                talk: [
+                    { q: "What is your name?", type: "talk", starter: "My name is... / I am...", trans: "Responda em voz alta." },
+                    { q: "How old are you?", type: "talk", starter: "I am ... years old.", trans: "Responda em voz alta." },
+                    { q: "Where are you from?", type: "talk", starter: "I am from [City/Country].", trans: "Responda em voz alta." },
+                    { q: "Are you a student?", type: "talk", starter: "Yes, I am. / No, I'm not.", trans: "Responda em voz alta." },
+                    { q: "Are you ready to speak?", type: "talk", starter: "Yes, I am ready!", trans: "Responda em voz alta." }
+                ]
+            },
+
+            init() {
+                document.getElementById('screen-boot').classList.add('hidden');
+                this.render();
+            },
+
+            switchTab(tab) {
+                this.activeTab = tab;
+                document.querySelectorAll('.capsule').forEach(c => c.classList.remove('active'));
+                document.getElementById(`cap-${tab}`).classList.add('active');
+                this.render();
+            },
+
+            render() {
+                const list = this.db[this.activeTab];
+                const index = this.curr[this.activeTab];
+                const data = list[index];
+                
+                this.locked = true;
+                document.getElementById('hub').classList.remove('unlocked');
+
+                const content = document.getElementById('main-content');
+
+                if (!data) {
+                    content.innerHTML = `<div style="text-align:center;"><h1 style="color:var(--wolf-green)">STAGE CLEAR</h1><p>Module protocol terminated.</p></div>`;
+                    return;
+                }
+
+                content.innerHTML = `
+                    <div class="fade-in">
+                        <div class="stage-info">
+                            <span class="stage-tag">${this.activeTab} protocol</span>
+                            <span class="progress-text">${index + 1} / ${list.length}</span>
+                        </div>
+                        <h2 class="question-h">${data.q}</h2>
+                        <p class="translation">${data.trans}</p>
+                        <div class="options-grid" id="opt-container"></div>
+                    </div>
+                `;
+
+                const container = document.getElementById('opt-container');
+                if (data.type === "talk") {
+                    container.innerHTML = `<div style="padding:40px; border:2px dashed var(--wolf-green); border-radius:20px; text-align:center; background:rgba(0,230,118,0.05);"><p style="color:var(--wolf-green); font-weight:800;">ORAL PRODUCTION MODE</p></div>`;
+                    this.unlockHub(data.starter);
+                } else {
+                    data.opts.forEach(o => {
+                        const btn = document.createElement('button');
+                        btn.className = "btn-opt";
+                        btn.innerText = o;
+                        btn.onclick = () => this.check(o, data.ans, btn, data.starter);
+                        container.appendChild(btn);
+                    });
+                }
+            },
+
+            check(val, correct, btn, starter) {
+                if (!this.locked) return;
+                if (val === correct) {
+                    this.locked = false;
+                    btn.classList.add('correct');
+                    this.unlockHub(starter);
+                } else {
+                    btn.classList.add('wrong');
+                    setTimeout(() => btn.classList.remove('wrong'), 800);
+                }
+            },
+
+            unlockHub(starter) {
+                document.getElementById('hub-phrase').innerText = `"${starter}"`;
+                document.getElementById('hub').classList.add('unlocked');
+            },
+
+            next() {
+                if (this.curr[this.activeTab] < this.db[this.activeTab].length - 1) {
+                    this.curr[this.activeTab]++;
+                    this.render();
+                } else {
+                    // Tenta pular para o próximo módulo automaticamente
+                    const flow = ['affirmative', 'negative', 'question', 'talk'];
+                    const nextIdx = flow.indexOf(this.activeTab) + 1;
+                    if (nextIdx < flow.length) {
+                        this.switchTab(flow[nextIdx]);
+                    } else {
+                        this.render(); // Mostra mensagem de Stage Clear
+                    }
+                }
+            }
+        };
+    </script>
+</body>
+</html>
